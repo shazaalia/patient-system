@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register Patient</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+}
+header {
+    background-color: #4CAF50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+.menu-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    cursor: pointer;
+    z-index: 2;
+}
+.container { 
+    padding: 20px; 
+    max-width: 1200px; 
+    margin: auto; 
+}
+.side-menu {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    background-color: #4CAF50;
+    overflow-x: hidden;
+    transition: 0.3s;
+    padding-top: 60px;
+}
+.side-menu a {
+    padding: 15px 30px;
+    text-decoration: none;
+    font-size: 18px;
+    color: white;
+    display: block;
+    cursor: pointer;
+}
+.side-menu a:hover { background-color: #45a049; }
+.side-menu .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+}
+.form-row {
+    display: flex;
+    justify-content: space-between; /* Evenly spaced items */
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+.form-group { display: flex; flex-direction: column; }
+label { font-weight: bold; margin-bottom: 5px; }
+input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+#patientName { font-size: 16px; width: 100%; }
+.age-input { width: 80px; }
+.contact-input { width: 180px; }
+
+.form-group.fullname { flex: 3; }
+.form-group.age { flex: 1; }
+.form-group.contact { flex: 1; }
+
+button { width: 100%; padding: 12px; background: #4CAF50; border: none; color: white; font-size: 16px; border-radius: 8px; cursor: pointer; }
+button:hover { background: #43a047; }
+
+#patientTable {
+    width: 100%;
+    margin-top: 30px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+#patientTable th, #patientTable td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: left;
+    vertical-align: middle;
+    word-wrap: break-word;
+}
+#patientTable th { background-color: #f0f0f0; }
+#patientTable th:last-child, #patientTable td:last-child { width: 100px; text-align: center; }
+.action-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0 2px;
+    padding: 0;
+}
+.delete-btn { background-color: #e53935; color: white; border: none; }
+.delete-btn:hover { background-color: #d32f2f; }
+
+@media (max-width: 600px) {
+    .form-row { flex-direction: column; justify-content: flex-start; }
+    .age-input, .contact-input, #patientName { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <span class="menu-icon" id="menuBtn">&#9776;</span>
+    <h1>Register Patient</h1>
+</header>
+
+<div id="myMenu" class="side-menu">
+    <span class="close-btn" id="closeBtn">&times;</span>
+    <a href="home.html">Dashboard</a>
+    <a href="register.html">Register Patient</a>
+    <a href="medschedule.html">Medicine Schedule</a>
+    <a href="log.html">Medicine Log</a>
+    <a href="userset.html">Settings</a>
+    <a href="#" id="logoutBtn">Logout</a>
+</div>
+
+<div class="container">
+    <div class="form-row">
+        <div class="form-group fullname">
+            <label>Full Name</label>
+            <input type="text" id="patientName" placeholder="Enter full name">
+        </div>
+        <div class="form-group age">
+            <label>Age</label>
+            <input type="number" id="patientAge" class="age-input" placeholder="Age" max="999">
+        </div>
+        <div class="form-group contact">
+            <label>Contact Number</label>
+            <input type="text" id="patientContact" class="contact-input" placeholder="Enter contact number" maxlength="15">
+        </div>
+    </div>
+
+    <button onclick="addPatient()">Add Patient</button>
+
+    <table id="patientTable">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Age</th>
+                <th>Contact</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+// Hamburger menu
+const menuBtn = document.getElementById("menuBtn");
+const closeBtn = document.getElementById("closeBtn");
+const sideMenu = document.getElementById("myMenu");
+menuBtn.addEventListener("click", () => { sideMenu.style.width = "250px"; });
+closeBtn.addEventListener("click", () => { sideMenu.style.width = "0"; });
+document.getElementById("logoutBtn").addEventListener("click", () => { 
+    fetch('/api/logout', { method: 'POST', credentials: 'include' }).then(()=>window.location.href='index.html'); 
+});
+
+// Load patients from backend
+async function loadPatients() {
+    try {
+        const res = await fetch('/api/patients', { credentials: 'include' });
+        if (res.status === 401) { alert("Not logged in!"); window.location.href = "index.html"; return; }
+        const patients = await res.json();
+        patients.forEach(appendRow);
+    } catch (err) { console.error(err); }
+}
+
+// Add patient
+async function addPatient() {
+    const name = document.getElementById('patientName').value.trim();
+    const age = document.getElementById('patientAge').value.trim();
+    const contact = document.getElementById('patientContact').value.trim();
+    if (!name || !age || !contact) { alert("Please fill all fields!"); return; }
+
+    try {
+        const res = await fetch('/api/patients', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, age, contact })
+        });
+        const data = await res.json();
+        if(res.ok) { appendRow({ id: data.id, name, age, contact }); }
+        else { alert(data.error || 'Error adding patient'); }
+    } catch(err) { console.error(err); }
+}
+
+// Append patient row
+function appendRow(patient) {
+    const tableBody = document.getElementById('patientTable').querySelector('tbody');
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td>${patient.name}</td>
+        <td>${patient.age}</td>
+        <td>${patient.contact}</td>
+        <td><button class="action-btn delete-btn" onclick="deletePatient(${patient.id}, this)">✖</button></td>
+    `;
+    tableBody.appendChild(row);
+}
+
+// Delete patient
+async function deletePatient(id, btn) {
+    try {
+        const res = await fetch(`/api/patients/${id}`, { method: 'DELETE', credentials: 'include' });
+        const data = await res.json();
+        if(res.ok) { btn.parentElement.parentElement.remove(); }
+        else { alert(data.error || 'Error deleting patient'); }
+    } catch(err) { console.error(err); }
+}
+
+// Initialize
+window.onload = loadPatients;
+</script>
+
+</body>
+</html>

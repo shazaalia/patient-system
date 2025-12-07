@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Home</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* Same green header style */
+header {
+    background-color: #4CAF50;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+}
+
+/* Hamburger Menu */
+.menu-icon {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    cursor: pointer;
+    font-size: 26px;
+}
+
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    left: 0;
+    background-color: #333;
+    overflow-x: hidden;
+    transition: 0.4s;
+    padding-top: 60px;
+}
+
+.sidebar a {
+    padding: 12px 20px;
+    text-decoration: none;
+    font-size: 18px;
+    color: white;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background-color: #575757;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+    color: white;
+}
+
+/* Dashboard Buttons */
+.main-container {
+    padding: 20px;
+}
+
+.btn {
+    width: 100%;
+    background: #4CAF50;
+    color: white;
+    padding: 15px;
+    border: none;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.btn:hover {
+    background: #45a049;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <span class="menu-icon" onclick="openMenu()">☰</span>
+    <h2>Dashboard</h2>
+</header>
+
+<!-- Side Menu -->
+<div id="sideMenu" class="sidebar">
+    <a href="javascript:void(0)" class="close-btn" onclick="closeMenu()">×</a>
+    <a href="home.html">🏠 Home</a>
+    <a href="register.html">🧑‍🤝‍🧑 Register Patient</a>
+    <a href="medschedule.html">💊 Medicine Schedule</a>
+    <a href="login.html">🚪 Logout</a>
+</div>
+
+<div class="main-container">
+    <h2>Welcome to the Patient System Dashboard</h2>
+
+    <button class="btn" onclick="window.location.href='register.html'">Register New Patient</button>
+    <button class="btn" onclick="window.location.href='medschedule.html'">Manage Medicine Schedule</button>
+</div>
+
+<script>
+function openMenu() {
+    document.getElementById("sideMenu").style.width = "250px";
+}
+
+function closeMenu() {
+    document.getElementById("sideMenu").style.width = "0";
+}
+</script>
+
+</body>
+</html>
